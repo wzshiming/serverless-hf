@@ -10,7 +10,7 @@ HF_ENDPOINT=https://hf.example.com hf download Qwen/Qwen3-0.6B
   the bandwidth isn't yours.
 - Models, datasets and spaces work, with `hf`, `huggingface_hub` and what uses it, or `curl -L`.
 - Answers are cached for 10 minutes, or 30 if they are for a commit.
-- Pages redirect to huggingface.co, as its login must not be on another domain.
+- Pages are refused. `git clone` is redirected to huggingface.co.
 
 ## Setup
 

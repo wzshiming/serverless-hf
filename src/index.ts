@@ -42,6 +42,7 @@ const FORWARDED = [
 const ID = "[\\w.-]+(?:/[\\w.-]+)?";
 const FILE = new RegExp(`^/(?:(datasets|spaces)/)?(${ID})/(?:resolve|raw)/.`);
 const CACHED_FILE = new RegExp(`^/api/resolve-cache/(models|datasets|spaces)/(${ID})/[0-9a-f]{40}/.`);
+const GIT = new RegExp(`^/(?:(?:datasets|spaces)/)?${ID}/info/refs$`);
 // Only what is needed to download. Others, such as who asked for access to a repository, are for its owner
 const API = new RegExp(
   `^/api/(models|datasets|spaces)/(${ID}?)(?:/(?:revision|tree|treesize|paths-info|commits|refs|xet-read-token|parquet)(?:/.*)?)?$`,
@@ -130,8 +131,14 @@ async function mirror(request: Request, env: Env, ctx: ExecutionContext): Promis
     return new Response("Only downloads are supported\n", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
   if (!repo && !path.startsWith("/api/")) {
-    // Pages, with their login, must not be on this domain
-    return Response.redirect(UPSTREAM + path + url.search, 302);
+    if (GIT.test(path)) {
+      // git uses the address it's redirected to for the rest
+      return Response.redirect(UPSTREAM + path + url.search, 302);
+    }
+    return new Response("Only files can be downloaded, not pages. The address of a file has /resolve/ in it\n", {
+      status: 403,
+      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    });
   }
 
   const range = request.headers.get("Range");

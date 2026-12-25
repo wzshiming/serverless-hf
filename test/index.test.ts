@@ -182,8 +182,14 @@ test("the repository of each address", () => {
 });
 
 test("only downloads", async () => {
-  expect((await send("/a/b")).headers.get("Location")).toBe(`${HUB}/a/b`);
-  expect((await send("/login?next=/")).headers.get("Location")).toBe(`${HUB}/login?next=/`);
+  for (const path of ["/", "/login?next=/", "/models", `/${repo}`, `/${repo}/tree/main`, `/${repo}/blob/main/a.json`]) {
+    const { status, headers } = await send(path);
+    expect([status, headers.get("Location")], path).toEqual([403, null]);
+  }
+  for (const path of [`/${repo}/info/refs?service=git-upload-pack`, `/datasets/${repo}/info/refs`]) {
+    expect((await send(path)).headers.get("Location"), path).toBe(HUB + path);
+  }
+  expect(requests).toEqual([]);
   expect((await send("/api/repos/create", { method: "POST" })).status).toBe(405);
   expect((await send(`/api/models/${repo}`, { method: "DELETE" })).status).toBe(405);
   expect(requests).toHaveLength(0);
