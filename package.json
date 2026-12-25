@@ -1,0 +1,26 @@
+{
+  "name": "serverless-hf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "deploy": "wrangler deploy --minify",
+    "dev": "wrangler dev",
+    "typecheck": "wrangler types --include-env=false >/dev/null && tsc",
+    "lint": "eslint src test && prettier --check src test README.md",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.21.3",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "26.2.0",
+    "eslint": "^10.8.1",
+    "prettier": "3.9.6",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "typescript-eslint": "^8.67.0",
+    "vitest": "^4.1.10",
+    "wrangler": "^4.123.0"
+  },
+  "packageManager": "pnpm@11.21.0"
+}

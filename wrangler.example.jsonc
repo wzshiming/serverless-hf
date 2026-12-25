@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "serverless-hf",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "hf.example.com", "custom_domain": true }],
+  // By client. Each file takes a few requests
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1003", "simple": { "limit": 1000, "period": 60 } }],
+  "vars": {
+    // Let everyone download the gated repositories that the token has access to
+    "ALLOW_GATED": false,
+  },
+}
